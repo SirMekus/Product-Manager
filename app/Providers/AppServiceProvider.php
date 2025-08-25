@@ -13,6 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Since there will always be one instance of a cart, it should be "bind" here.
         $this->app->bind(CartInterface::class, CartService::class);
     }
 

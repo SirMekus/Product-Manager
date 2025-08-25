@@ -14,11 +14,13 @@ final class SpecialOfferService
         
         $qty = (int)$cart->quantity;
         
-        $eligibleForDiscount = intdiv($qty, 2); // number of discounted pairs
+        $eligibleForDiscount = intdiv($qty, 2);
         $notEligibleForDiscount = $qty - $eligibleForDiscount;
 
-        // The ones available for discount, we half the original price and multiply them
+        // For the ones available for discount, we half the original price and multiply them
         $discountPrice = ($price/2) * $eligibleForDiscount;
+
+        // For the ones not available for discount, we use the normal price
         $nonDiscountPrice = $price * $notEligibleForDiscount;
 
         $total = $discountPrice + $nonDiscountPrice;

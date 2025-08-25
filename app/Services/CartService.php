@@ -8,13 +8,26 @@ use App\Models\Cart;
 use App\Models\User;
 use App\Models\Product;
 use App\Interfaces\CartInterface;
+use App\Interfaces\DeliveryFeeCalculatorInterface;
 
 final class CartService implements CartInterface
 {
+    public ?DeliveryFeeCalculatorInterface $courier = null;
     public ?Cart $cart=null;
+
+    public function __construct()
+    {
+        // Of course, it can be overriden
+        $this->courier = new DeliveryCenter();
+    }
     public function setCart(Cart $cart): void
     {
         $this->cart = $cart;
+    }
+
+    public function setCourier(DeliveryFeeCalculatorInterface $courier): void
+    {
+        $this->courier = $courier;
     }
 
     /**
@@ -83,7 +96,7 @@ final class CartService implements CartInterface
             $total += $cartItem->quantity * $itemPrice;
         }
         // Calculate delivery fee
-        $total += (new DeliveryCenter)->calculateFee($total);
+        $total += $this->courier->calculate($total);
 
         // Present it in 2 D.P without rounding up/down. For instance, in an instance, I got 54.37. Rounding it would have given me 54.38, which is not what we want based on the example given.
         return '$'. floor($total * 100) / 100;
