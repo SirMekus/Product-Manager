@@ -19,3 +19,8 @@ To run the project, simply do:
 
 - To run the tests, simply run `php artisan test`
 
+## Assumptions
+
+- When we are faced with a value more than 2 decimal places, we won't literally round it up/down. For instance, a value of `16.475` will be assumed to be `16.47`.
+- A product may only have one offer.
+
