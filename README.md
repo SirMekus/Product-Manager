@@ -26,5 +26,5 @@ To run the project, simply do:
 
 ## Bonus
 
-I believe that life should be simple. I mean, we were made to enjoy life in its full glory, right? Therefore, instead of going to your database to fetch a user's UUID - and cart UUID - for testing (especially via Postman), I've created a seeder that will create a default test user and cart for you. The default UUIDs are `user-1234-5678-9012` and `cart-1234-5678-9012`. You can change these in the `TestUserSeeder` and `TestCartSeeder` classes.
+I believe that life should be simple. I mean, we were made to enjoy life in its full glory, right? Therefore, instead of going to your database to fetch a user's UUID (which, to the front-end, will be called an ID but corresponds to the `uuid` column on the database anyways) - and cart UUID (which, to the front-end, will be called an ID but corresponds to the `uuid` column on the database anyways) - for testing (especially via Postman), I've created a seeder that will create a default test user and cart for you. The default UUIDs are `user-1234-5678-9012` and `cart-1234-5678-9012`. You can change these in the `TestUserSeeder` and `TestCartSeeder` classes.
 
