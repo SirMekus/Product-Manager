@@ -21,6 +21,10 @@ To run the project, simply do:
 
 ## Assumptions
 
-- When we are faced with a value more than 2 decimal places, we won't literally round it up/down. For instance, a value of `16.475` will be assumed to be `16.47`.
+- When we are faced with a value with more than 2 decimal places, we won't literally round it up/down. For instance, a value of `16.475` will be assumed to be `16.47`.
 - A product may only have one offer.
+
+## Bonus
+
+I believe that life should be simple. I mean, we were made to enjoy life in its full glory, right? Therefore, instead of going to your database to fetch a user's UUID - and cart UUID - for testing (especially via Postman), I've created a seeder that will create a default test user and cart for you. The default UUIDs are `user-1234-5678-9012` and `cart-1234-5678-9012`. You can change these in the `TestUserSeeder` and `TestCartSeeder` classes.
 

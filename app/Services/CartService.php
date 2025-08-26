@@ -8,17 +8,30 @@ use App\Models\Cart;
 use App\Models\User;
 use App\Models\Product;
 use App\Interfaces\CartInterface;
+use App\Interfaces\PromoInterface;
+use App\Interfaces\CatalogueInterface;
 use App\Interfaces\DeliveryFeeCalculatorInterface;
 
 final class CartService implements CartInterface
 {
-    public ?DeliveryFeeCalculatorInterface $courier = null;
-    public ?Cart $cart=null;
-
-    public function __construct()
+    public ?Cart $cart = null;
+    public function __construct(
+        protected ?CatalogueInterface $catalogue = null,
+        protected ?DeliveryFeeCalculatorInterface $courier = null,
+        protected ?PromoInterface $specialOffer = null,
+    )
     {
-        // Of course, it can be overriden
-        $this->courier = new DeliveryCenter();
+        if(empty($this->catalogue)){
+            $this->catalogue = new ProductCatalogueService();
+        }
+
+        if(empty($this->specialOffer)){
+            $this->specialOffer = new SpecialOfferService();
+        }
+
+        if(empty($this->courier)){
+            $this->courier = new DeliveryCenter();
+        }
     }
     public function setCart(Cart $cart): void
     {
@@ -30,13 +43,23 @@ final class CartService implements CartInterface
         $this->courier = $courier;
     }
 
+    public function setCatalogue(CatalogueInterface $catalogue): void
+    {
+        $this->catalogue = $catalogue;
+    }
+
+    public function setSpecialOffer(PromoInterface $specialOffer): void
+    {
+        $this->specialOffer = $specialOffer;
+    }
+
     /**
      * @param string $itemCode
      */
     public function add(string $itemCode): Cart
     {
         $cart = $this->cart;
-        $item = Product::findByCode($itemCode);
+        $item = $this->catalogue->get($itemCode);
         $this->updateCart($cart, $item);
 
         return $cart->fresh();
@@ -44,6 +67,9 @@ final class CartService implements CartInterface
 
     public function getOrCreateCart(?string $cartId = null, ?User $user=null): Cart
     {
+        if($this->cart){
+            return $this->cart;
+        }
         $cart = Cart::where('uuid', $cartId)->orWhere("user_id", $user->id)->first();
 
         if (null === $cart) {
@@ -51,7 +77,7 @@ final class CartService implements CartInterface
             $cart->save();
         }
 
-        if ($user) {
+        if ($user and !$cart->user_id) {
            $cart->user_id = $user->id;
            $cart->save();
         }
@@ -89,7 +115,7 @@ final class CartService implements CartInterface
         foreach($cart->items as $cartItem){
             if($cartItem->product->specialOffer) {
                 // Apply special offer logic here
-                $total += (new SpecialOfferService)->calculate($cartItem);
+                $total += $this->specialOffer->calculate($cartItem->product, (int)$cartItem->quantity);
                 continue;
             }
             $itemPrice = $cartItem->product->price;
